@@ -53,6 +53,36 @@ results (see `model.md §5.9`, `out/summary.txt`, plots in `out/`).
 - **Performance**: `Plant.f` is scalar/struct-based (~1 ms/eval). If long
   studies need speed: vectorize, cache the bus, or codegen.
 
+## Proposal: live simulation animation (strip-chart mode)
+
+Goal: watch the plant respond in real time while a transient integrates,
+instead of seeing finished plots only — like the control-room trend displays
+the thesis's plant would have had.
+
+Design sketch:
+- New method `Plant.animate(tspan, x0, ufun, opts)` (or a
+  `test.util.simulateStep(..., 'Animate', true)` flag) that runs the same
+  `ode15s` integration but streams results to a live figure.
+- Implementation via `odeset('OutputFcn', @stripChart)`: MATLAB calls the
+  output function at every accepted solver step, so no change to the model
+  or accuracy. The callback appends `(t, y)` to `animatedline` objects in a
+  4x3 grid of the 12 thesis output variables and calls `drawnow limitrate`
+  (cheap; keeps integration speed within ~10-20 % of the non-animated run).
+- Because outputs (THS, PCTO, GCC, CRE, THR, JGN) require the algebraic bus,
+  the callback calls `plant.outputs` at each streamed point — at ~1 ms/eval
+  this is negligible at solver-step cadence.
+- Options: playback pacing (`'RealTime', factor` — pause so 1 s of plant
+  time = 1/factor wall seconds; default: as fast as the solver runs),
+  variable selection (12 outputs, chosen states, or both), moving time
+  window for long runs (strip-chart style), and an event marker line at the
+  input-step instant.
+- Integration with tests: `test.run_all('Animate', true)` passes the flag
+  through so cases A–F animate when run from the desktop; batch runs ignore
+  it (reuse `test.util.interactive()` guard).
+- Stretch idea: a small "mimic diagram" panel (plant schematic from Fig 4-3
+  with live numbers at RE/SG/HP/RT/CD/FP nodes) driven by the same callback —
+  effectively a miniature training-simulator display.
+
 ## Housekeeping
 
 - The repo is not a git repository yet; `git init` recommended before further

@@ -174,7 +174,40 @@ plant), helium per loop; `GRE = 6*GCC` for the reactor, `WSG1 = WFP/3`,
 
 ## 6. Testing strategy (src/+test)
 
-Thesis has no lab data — the "tests" are its own published results:
+### 6.1 Provenance: where the tests come from
+
+The thesis did not come with tests — a 1976 CSMP-III program has nothing like
+a test suite, and since the Fulton plant was never built there is no
+experimental data either. What the thesis *does* contain is its published
+results, and that is what was turned into this test suite: every reference
+number in `src/+test` is transcribed from the thesis; the harness, tolerances
+and pass/fail logic are ours.
+
+**Epistemic status of the ground truth:** the thesis's own validation is
+design data, not measurements. Ray checked his model's steady states against
+the manufacturer's heat-balance sheets (Table 4-2, at 100/75/50 % load); the
+dynamics — eigenvalues and transients — were never validated against a real
+plant and are predictions of his model. Consequently this suite verifies
+*"the MATLAB model reproduces Ray's model"*, which is exactly what
+replication means here, not "the model matches a physical plant."
+
+Test ↔ thesis mapping:
+
+| Test | Thesis source |
+|---|---|
+| `test_steady_state` | Table 4-1 (40 states + inputs, 5 loads); Table 4-2 heat-balance verification (the thesis's closest thing to validation) |
+| `test_eigenvalues` | Tables 4-3..4-7 (eigenvalues per load), Fig 4-1 (smallest/largest vs load), §4.2.1 instability below ~75 % load |
+| `test_transients` (B–F) | Figs 4-16..4-35 numeric printouts + the "STEADY STATE" row printed under each 200-s figure |
+| `test_case_A` | Figs 4-4..4-15, the 800-s dual-run experiment (−5 % gov valve / +5 % rod), endpoints from the printed time-value columns |
+
+Tolerances are our judgment calls, sized to the precision of the 4–6 digit
+scanned constants that limit agreement: ≤0.5 % steady-state algebra (2 % for
+CRE), ≤6 % eigenvalue magnitudes, ≤2e-3 1/s absolute on the critical
+eigenvalue, and max(12 %, per-variable absolute floor) on transient deltas.
+Reference values live in `model.SteadyState` with provenance comments;
+`thesis.md §4` records the thesis page behind each number.
+
+### 6.2 The suite
 1. `test_steadystate` — residual check ‖f(x0,u0)‖ at 100/87.5/75/67.5/50 % +
    Table 4-2 output comparison (JGN, GCC, THS, THR, PCTO, flows…).
 2. `test_eigenvalues` — stability pattern vs load: stable at 100/87.5/75 %,

@@ -50,7 +50,9 @@ R = test.util.check(R, sprintf('stiff spectrum (spread %.0f:1, thesis ~2900:1)',
     stiff > 1000, 'spread too small');
 
 od = test.util.outDir();
-fig = figure('Visible','off','Position',[50 50 1200 500]);
+show = test.util.interactive();
+fig = figure('Visible', matlab.lang.OnOffSwitchState(show), ...
+             'Position',[50 50 1200 500], 'Name','Eigenvalue maps');
 subplot(1,2,1); hold on; grid on
 plot(real(EV{1}), imag(EV{1}), 'bx');
 plot(real(EV{5}), imag(EV{5}), 'ro');
@@ -65,9 +67,10 @@ plot(real(EV{5}), imag(EV{5}), 'ro');
 xline(0,'k-');
 xlabel('Re \lambda [1/s]'); title('Zoom near origin (critical mode)');
 exportgraphics(fig, fullfile(od,'eigenvalues_map.png'), 'Resolution',110);
-close(fig);
+if show, drawnow; else, close(fig); end
 
-fig = figure('Visible','off','Position',[50 50 1100 420]);
+fig = figure('Visible', matlab.lang.OnOffSwitchState(show), ...
+             'Position',[50 50 1100 420], 'Name','Eigenvalues vs load');
 subplot(1,2,1); hold on; grid on
 plot(loads, small*1e3, 'bo-', loads, thesisSmall*1e3, 'ks--');
 yline(0,'k-');
@@ -80,7 +83,7 @@ xlabel('load [%]'); ylabel('largest |eigenvalue| [1/s]');
 legend('model','thesis','Location','north');
 title('Largest eigenvalue vs load');
 exportgraphics(fig, fullfile(od,'eigenvalues_vs_load.png'), 'Resolution',110);
-close(fig);
+if show, drawnow; else, close(fig); end
 
 % time-domain confirmation of the 50% instability: hold the trimmed 50%
 % equilibrium; the unstable mode grows from integration round-off alone.
