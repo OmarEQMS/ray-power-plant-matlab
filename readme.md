@@ -42,11 +42,23 @@ docs/thesis.md        notes from the thesis: plant, states, equations, results
 docs/csmp_listing.md  cleaned transcription of the original CSMP-III/FORTRAN code
 docs/model.md         MATLAB architecture + all adaptation decisions
 docs/next_steps.md    known gaps and extensions
+docs/ui.md            the documentation website: architecture + working guide
 docs/pdfs/            source documents
 src/+model/           the plant model (OOP): Plant + 8 component classes
 src/+test/            verification suite vs the thesis's published results
+ui/                   learning-website sources (see docs/ui.md)
 out/                  test plots (time histories) and summary
 ```
+
+## The learning website
+
+A static documentation/learning site teaches the model in three
+sections — The Knowledge (physics/math toolkit), The Plant
+(component by component), The Code (file by file). Build with
+`npm install && npm run build` (output in `dist/`, any static server
+works) or `npm start` for a live dev server on port 8080.
+Architecture, authoring conventions and the verification checklist:
+`docs/ui.md`.
 
 ## Quick start
 
