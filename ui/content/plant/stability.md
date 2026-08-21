@@ -16,7 +16,7 @@ Forty eigenvalues per operating point (thesis Tables 4-3..4-7). The two
 that tell the story are the *slowest* (smallest |Re| — the critical
 mode) and the *largest magnitude* (the stiffness driver):
 
-| Load | Critical eigenvalue (1/s) | Verdict | Largest |λ| (1/s) |
+| Load | Critical eigenvalue (1/s) | Verdict | Largest \|λ\| (1/s) |
 |---|---|---|---|
 | 100% | −5.71·10⁻³ | stable | 16.6 |
 | 87.5% | −2.77·10⁻³ | stable | 12.5 |
@@ -70,7 +70,7 @@ parting gift to whoever designs the stabilizing controller
 | Stable at 100 / 87.5% | yes | yes |
 | Near-marginal at 75% | −1.5·10⁻⁴ | within 1.5·10⁻³ of zero |
 | Unstable at 67.5 / 50% | +9.5·10⁻⁴ / +3.3·10⁻³ | one real RHP eigenvalue at each |
-| Largest |λ| at all five loads | 16.6 … 21.9 | within 0.1–1.5% |
+| Largest \|λ\| at all five loads | 16.6 … 21.9 | within 0.1–1.5% |
 | Spectrum stiff | ≈2900:1 | ≈4000:1 |
 :::
 
