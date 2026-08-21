@@ -36,7 +36,14 @@ diverge from integration round-off alone.
 ## The mechanism lives in the boiler
 
 Eigenvector association (thesis App. H) pins the critical mode to
-`HSX` — the [SG discharge enthalpy](@plant/main-steam) — implicating
+`HSX` — the [SG discharge enthalpy](@plant/main-steam). Ray's actual
+test was elimination: *freeze* a suspect state (set its derivative to
+zero, App. H's $\tau = 0$ row-scaling) and re-run QR. Freezing `HSX`
+made the RHP eigenvalue vanish — 39 left-half-plane eigenvalues plus
+the frozen zero — while freezing other candidates one at a time left
+the instability standing (§4.2.1, p. 71; the full 1976 toolchain is on
+[the stability-control page](@knowledge/stability-control)). The
+verdict implicates
 the [once-through steam generator's](@plant/steam-generator)
 boiling/pressure-drop feedback in interaction with the header and
 [feedwater line](@plant/feedwater). Physically: at low flow the

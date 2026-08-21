@@ -104,5 +104,5 @@ drift to new equilibria after a valve step *is* watching these torque
 balances re-solve themselves — see
 [Cases D, E and F](@plant/transients).
 
-Next: [Linearization and stability](@knowledge/stability-control) — how
-forty coupled equations get X-rayed.
+Next: [Differential equations, a refresher](@knowledge/ode-refresher) —
+the calculus warm-up before forty coupled equations get X-rayed.

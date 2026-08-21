@@ -72,6 +72,7 @@ export const abbreviations: Record<string, string> = {
   'CSMP-III': 'Continuous System Modeling Program III (IBM simulation language)',
   FORTRAN: 'FORmula TRANslation (1950s programming language)',
   MATLAB: 'MATrix LABoratory (numerical computing environment)',
+  LAPACK: 'Linear Algebra PACKage — the standard numerical linear-algebra library, behind MATLAB\'s eig',
   AFGEN: 'CSMP Arbitrary Function GENerator — a piecewise-linear lookup table',
   INSW: 'CSMP INput SWitch — selects one of two values by the sign of its argument',
   INCON: 'CSMP INitial CONdition block',

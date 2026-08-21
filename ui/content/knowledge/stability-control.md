@@ -7,7 +7,10 @@ description: Linearization, eigenvalues and what they say about a plant; control
 The model is nonlinear, but its most famous result — *the plant is
 open-loop unstable below about 75% load* — is a statement about a
 matrix. This page builds the machinery: linearize, take eigenvalues,
-interpret.
+interpret. If $\dot{x}$, $\partial f/\partial x$ and $\delta x$ read
+as three flavors of the same thing, or "sums of modes" feels like
+jargon, take [the refresher](@knowledge/ode-refresher) first — this
+page leans on all of it.
 
 ## The Jacobian
 
@@ -29,7 +32,9 @@ in a few seconds.
 ## Eigenvalues are the plant's pulse
 
 Solutions of $\dot{\delta x} = A\,\delta x$ are sums of **modes**
-$e^{\lambda_i t}$, one per eigenvalue $\lambda_i$ of $A$:
+$e^{\lambda_i t}$, one per eigenvalue $\lambda_i$ of $A$ (why linear
+solutions decompose like this is
+[the refresher's](@knowledge/ode-refresher) main event):
 
 - $\mathrm{Re}\,\lambda < 0$: the mode decays — time constant
   $1/|\mathrm{Re}\,\lambda|$;
@@ -50,6 +55,71 @@ to identify the culprit behind the low-load instability: the mode is
 dominated by `HSX`, the steam-generator discharge enthalpy — pinning
 the mechanism to the once-through boiler's thermal-hydraulics. The
 [stability page](@plant/stability) tells that story with numbers.
+
+## How Ray actually got the eigenvalues in 1976
+
+Today the whole analysis is `eig(plant.jacobianX(xeq,u0))` — one line,
+a few seconds. In 1976 it was a small campaign, documented in App. G
+(pp. 194–200):
+
+1. **Two copies of the model.** The CSMP-III program ran the transient
+   simulations, but CSMP is a simulation language, not a linear-algebra
+   one — so a plain FORTRAN twin of all forty equations was kept for
+   everything matrix-shaped (both listed in App. J). The machine was an
+   IBM 370/158.
+2. **Find the equilibrium.** A modified Newton–Raphson iteration: solve
+   $[\partial \phi_i/\partial x_j]\,\delta x = -\phi$ by Gaussian
+   elimination and step, with the correction clipped to a fraction of
+   each state ($\delta x_j \leftarrow \min(|\delta x_j|,
+   \xi|x_j|)\,\mathrm{sgn}\,\delta x_j$) so a bad step could not fling
+   the iterate out of the physical region; steepest descent supplied a
+   starting guess when Newton alone would not converge (App. G.1,
+   pp. 194–196). `Plant.trim`'s damped Newton is the same idea.
+3. **Linearize.** Taylor expansion about each of the five trimmed
+   equilibria gives $A, B, C, D$ (Eqs. G-3/G-4, p. 194) — and note the
+   Newton solver already builds $[\partial \phi_i/\partial x_j]$ at
+   every step, so the $A$ matrix falls out of the steady-state
+   machinery for free. The matrices themselves never made the thesis:
+   "though not presented here due to sheer bulk, they are available
+   from the author in both printed and hard deck forms" (p. 70) — a
+   *hard deck* being a box of punched cards.
+4. **Take eigenvalues by QR.** Ray's stated reasoning (App. G.2,
+   p. 196): the matrix is "real, nonsymmetric, multiply degenerate
+   \[repeated eigenvalues\], has a large dimension (in this study 40),
+   and is difficult to decouple into a number of smaller matrices" — so
+   he adopted the QR algorithm, citing Francis's original 1961–62
+   papers and Wilkinson's *Algebraic Eigenvalue Problem* (refs. 4–5,
+   p. 200). The algorithm was barely fifteen years old then; it is also
+   what MATLAB's `eig` runs today (balance, reduce to Hessenberg form,
+   shifted QR, via LAPACK). The replication is literally the same
+   mathematics with fifty years of polish.
+5. **Pin each mode to states** — App. H (pp. 202–203). In modal
+   coordinates $q = P^{-1}x$ each mode is a weighted mix of physical
+   states, and in a big system the weights usually concentrate on a
+   few. For a 40×40 where $P$ is expensive, Ray adds a trick: multiply
+   row $i$ of $A$ by a scalar $\tau$ and sweep it — a root locus of all
+   forty eigenvalues per computer run. At $\tau = 0$ the state is
+   *frozen* ($\dot{x}_i = 0$), and that is how `HSX` was convicted:
+   freezing it made the RHP eigenvalue vanish (39 left-half-plane
+   eigenvalues plus the frozen zero), while freezing other suspects one
+   at a time left the instability standing (§4.2.1, p. 71).
+
+Stiffness poisoned even the linear algebra: the controllability rank
+test on $[B\;\,AB\;\cdots\,A^{39}B]$ suffered "gross inaccuracy due to
+widely separated eigenvalues" and needed double precision (~16 decimal
+digits) — quadruple precision bought nothing further (App. G.3,
+p. 197).
+
+::: caution Ray's own caveat
+On the instability's cause, the thesis is careful: with temperatures,
+flows and pressures coupled through every component, "it is difficult
+to establish a firm reason for plant instabilities", and the model
+results were accepted only "after carefully examining the governing
+equations, system parameters, and numerical algorithms" (p. 71). The
+`HSX` association is diagnosis by elimination, not a closed-form
+proof — the honest epistemic state of a plant that had never been
+built.
+:::
 
 ## What "open-loop unstable" means for a real plant
 

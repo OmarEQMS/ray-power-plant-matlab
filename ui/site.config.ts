@@ -32,6 +32,7 @@ export const sections: SectionDef[] = [
       { id: 'knowledge/heat-exchangers', title: 'Heat exchangers and boiling' },
       { id: 'knowledge/turbines', title: 'Steam turbines' },
       { id: 'knowledge/pumps-compressors', title: 'Pumps, compressors and shafts' },
+      { id: 'knowledge/ode-refresher', title: 'Differential equations, a refresher' },
       { id: 'knowledge/stability-control', title: 'Linearization and stability' },
       { id: 'knowledge/stiff-integration', title: 'Integrating a stiff plant' },
     ],
